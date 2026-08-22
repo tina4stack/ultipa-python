@@ -10,8 +10,8 @@ from urllib.parse import urlparse, parse_qs
 
 import grpc
 
-from ._gen import gqldb_pb2 as pb
-from ._gen import gqldb_pb2_grpc as pbg
+from . import _pb as pb
+from . import _stubs as pbg
 from ._codec import decode, encode
 from .errors import UltipaError, UltipaConnectError
 

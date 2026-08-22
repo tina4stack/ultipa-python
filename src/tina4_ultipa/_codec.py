@@ -11,7 +11,7 @@ import datetime
 import json
 import struct
 
-from ._gen import gqldb_pb2 as pb
+from . import _pb as pb
 
 PT = pb.PropertyType
 

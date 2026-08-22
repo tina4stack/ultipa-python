@@ -11,7 +11,7 @@ requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "Tina4 Stack", email = "info@tina4.com" }]
 keywords = ["ultipa", "graph", "gqldb", "gql", "grpc", "tina4"]
-dependencies = ["grpcio>=1.60", "protobuf>=4.25"]
+dependencies = ["grpcio>=1.60"]
 
 [project.urls]
 Homepage = "https://tina4.com"
