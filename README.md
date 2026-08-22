@@ -36,7 +36,9 @@ database** (`ultipa-gqldb`). It is the Ultipa driver behind
 [Tina4](https://tina4.com)'s graph data layer — but has **no Tina4 dependency** and
 is perfectly usable on its own. Tina4's core stays zero-dependency; this driver is
 an *optional* package loaded only for `ultipa://` connections, speaking gRPC directly
-(`grpcio` + `protobuf`).
+through `grpcio` — with **no `protobuf` runtime dependency**. This package's own
+hand-rolled proto3 codec (`src/tina4_ultipa/_pb.py`) covers the 8 gqldb messages
+we consume, so `pip install` never drags in `protobuf` and its version churn.
 
 > **Ultipa** is a high-performance graph database with a GQL (ISO/IEC 39075) query
 > surface. Learn more at **[ultipa.com](https://www.ultipa.com)** · docs at
@@ -47,9 +49,10 @@ an *optional* package loaded only for `ultipa://` connections, speaking gRPC dir
 - **Complete value decoding.** Every gqldb `PropertyType` is decoded to a natural
   Python value — including the composites and temporals most thin clients skip
   (see [Type support](#type-support)).
-- **Real gRPC, vendored stubs.** Generated protobuf stubs ship inside the package
-  (`src/tina4_ultipa/_gen/`), so there is no reflection round-trip and no codegen
-  step at install time.
+- **Real gRPC, no protobuf runtime.** Uses `grpcio` for HTTP/2 + gRPC framing, and
+  this package's own hand-rolled proto3 codec (`src/tina4_ultipa/_pb.py`) for the
+  payloads — so `pip install` never drags in `protobuf` and its version churn,
+  and there is no protoc reflection round-trip or codegen step at install time.
 - **Fails loud.** A bad statement raises; it never returns a falsy value you might
   miss. An unreachable host raises within your `connect_timeout`.
 - **Cross-language parity.** The same driver exists for
