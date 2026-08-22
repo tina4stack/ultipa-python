@@ -11,4 +11,4 @@ from .client import UltipaClient, UltipaResult, DEFAULT_PORT
 from .errors import UltipaError, UltipaConnectError
 
 __all__ = ["UltipaClient", "UltipaResult", "UltipaError", "UltipaConnectError", "DEFAULT_PORT"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
