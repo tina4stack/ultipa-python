@@ -100,6 +100,17 @@ and return an `UltipaResult`:
 | `.scalar()` | first cell of the first row |
 | `.rows_affected`, `.dml_stats`, `.warnings` | write metadata |
 
+**Large results.** gqldb 6.3 refuses a result too big for one response on the plain
+call ("result set too large, use streaming API"). `query()` then reads it through
+`QueryService.GqlStream` and joins the batches, so a whole-graph read just works;
+a write is never run twice. To work through a large result without holding it all,
+use `stream()`, which yields rows as dicts a server batch at a time:
+
+```python
+for row in db.stream("MATCH (a)-[e]->(b) RETURN e"):
+    ...
+```
+
 Errors: a bad statement raises `UltipaError`; an unreachable host raises
 `UltipaConnectError` within `connect_timeout`, naming host, port and elapsed time.
 

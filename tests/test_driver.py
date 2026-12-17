@@ -87,7 +87,9 @@ def test_all_types_decode(db):
 
 
 def test_path_decode(db):
-    r = db.query("MATCH p = (n:Person)-[e:KNOWS]->(m) RETURN p LIMIT 1")
+    # its own two nodes and edge under the test label, so it needs no seeded data
+    db.execute(f"INSERT (:{LABEL} {{name: 'P1'}})-[:KNOWS]->(:{LABEL} {{name: 'P2'}})")
+    r = db.query(f"MATCH p = (n:{LABEL})-[e:KNOWS]->(m:{LABEL}) RETURN p LIMIT 1")
     p = r.rows[0][0]
     assert p["_kind"] == "path", p
     assert len(p["nodes"]) == 2 and len(p["edges"]) == 1, p
@@ -118,6 +120,18 @@ def test_write_fails_loud(db):
     print("PASS write-fails-loud")
 
 
+def test_large_read(db):
+    # 6.3.x refuses a result this size on the plain Gql call ("result set too large,
+    # use streaming API"); query() reads it through GqlStream instead, and stream()
+    # yields it a batch at a time.
+    n = 25000
+    r = db.query(f"UNWIND range(1, {n}) AS x RETURN x")
+    assert len(r) == n and r.rows[0] == [1] and r.rows[-1] == [n], (len(r), r.rows[:1], r.rows[-1:])
+    seen = sum(1 for _ in db.stream(f"UNWIND range(1, {n}) AS x RETURN x"))
+    assert seen == n, seen
+    print(f"PASS large-read        ({n} rows by query() and by stream())")
+
+
 def test_connect_timeout():
     started = time.monotonic()
     try:
@@ -143,6 +157,7 @@ if __name__ == "__main__":
         test_path_decode(db)
         test_blob_image_roundtrip(db)
         test_write_fails_loud(db)
+        test_large_read(db)
     finally:
         _cleanup(db)
         db.close()

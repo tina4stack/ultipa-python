@@ -20,13 +20,19 @@ class SessionServiceStub:
 
 
 class QueryServiceStub:
-    """GQL execution. Gql runs a statement and streams back rows in one
-    response (streamed responses are a separate RPC on the server; this
-    driver only uses the unary form)."""
+    """GQL execution. Gql runs a statement and returns every row in one
+    response; GqlStream runs it and streams the rows back in batches (the
+    server's -batch-size, 100 by default), for results the server will not
+    put in one response."""
 
     def __init__(self, channel):
         self.Gql = channel.unary_unary(
             "/gqldb.QueryService/Gql",
+            request_serializer=pb.serialize_gql_request,
+            response_deserializer=pb.deserialize_gql_response,
+        )
+        self.GqlStream = channel.unary_stream(
+            "/gqldb.QueryService/GqlStream",
             request_serializer=pb.serialize_gql_request,
             response_deserializer=pb.deserialize_gql_response,
         )
